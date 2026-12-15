@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Merry Christmas ✨ 送你的冰晶圣诞树</title>
+  <title>Merry Christmas 陈莹 ✨ 送你的冰晶圣诞树</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -123,10 +123,10 @@
     const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
 
     const WISH_MESSAGES = [
-      '✨ 雪花轻纱蝴蝶结已点亮心愿 · Merry Christmas',
-      '💙 愿冰晶水滴吊坠为你守住一整冬的好运',
-      '❄️ 愿望已送达水晶之星 · 岁岁安暖，所愿皆成',
-      '🎀 梦幻星纱为你闪耀 · 圣诞快乐',
+      '✨ 祝陈莹圣诞快乐 · 愿你所愿皆成真',
+      '💙 愿冰晶雪花带给陈莹一整冬的浪漫与好运',
+      '❄️ 愿望已送达水晶之星 · 陈莹天天开心，岁岁安暖',
+      '🎀 专属陈莹的星钻圣诞树 · Merry Christmas',
     ];
     let wishIdx = 0;
     let toastTimer = null;
@@ -214,9 +214,9 @@
     let time = 0;
     let sparklePulse = -1;
 
-    const Y_TOP = -0.82;
-    const Y_BOTTOM = 0.66;
-    const MAX_RADIUS = 0.68;
+    const Y_TOP = -0.84;
+    const Y_BOTTOM = 0.61;
+    const MAX_RADIUS = 0.67;
 
     function treeRadius(t) {
       return 0.02 + MAX_RADIUS * Math.pow(1 - t, 0.95);
@@ -734,8 +734,8 @@
       }
       ctx.restore();
 
-      const textY = Math.min(height - 42, baseCenter.sy + ry + Math.max(26, height * 0.052));
-      const fontSize = Math.max(22, Math.min(38, width * 0.068));
+      const textY = Math.min(height - 64, baseCenter.sy + ry + Math.max(22, height * 0.044));
+      const fontSize = Math.max(20, Math.min(36, width * 0.064));
 
       ctx.save();
       ctx.font = `italic 400 ${fontSize}px Georgia, "Times New Roman", "Palatino Linotype", serif`;
@@ -748,28 +748,40 @@
 
       const tw = ctx.measureText('Merry Christmas').width;
       const starPulse = 0.65 + 0.35 * Math.sin(time * 2.6);
-      drawFourPointStar(width * 0.5 - tw * 0.5 - 22, textY, 9.5, starPulse, '#ffffff');
-      drawFourPointStar(width * 0.5 + tw * 0.5 + 22, textY, 9.5, starPulse, '#ffffff');
+      drawFourPointStar(width * 0.5 - tw * 0.5 - 20, textY, 9.2, starPulse, '#ffffff');
+      drawFourPointStar(width * 0.5 + tw * 0.5 + 20, textY, 9.2, starPulse, '#ffffff');
 
-      const bowY = textY + fontSize * 0.72;
+      // Glowing dedication: To 陈莹
+      const nameFontSize = Math.max(13, Math.min(20, fontSize * 0.54));
+      const nameY = textY + fontSize * 0.88;
+      ctx.font = `400 ${nameFontSize}px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif`;
+      ctx.shadowColor = pal.textGlow;
+      ctx.shadowBlur = 12;
+      ctx.fillStyle = pal.text;
+      const nameText = 'To 陈莹';
+      ctx.fillText(nameText, width * 0.5, nameY);
+
+      const nw = ctx.measureText(nameText).width;
+      const lineGap = nw * 0.5 + 14;
+      const lineW = Math.min(72, tw * 0.28);
+      const gradL = ctx.createLinearGradient(width * 0.5 - lineGap - lineW, nameY, width * 0.5 - lineGap, nameY);
+      gradL.addColorStop(0, 'rgba(255,255,255,0)');
+      gradL.addColorStop(1, pal.ring);
+      ctx.strokeStyle = gradL;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(width * 0.5 - lineGap - lineW, nameY); ctx.lineTo(width * 0.5 - lineGap, nameY); ctx.stroke();
+
+      const gradR = ctx.createLinearGradient(width * 0.5 + lineGap, nameY, width * 0.5 + lineGap + lineW, nameY);
+      gradR.addColorStop(0, pal.ring);
+      gradR.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = gradR;
+      ctx.lineWidth = 0.9;
+      ctx.beginPath(); ctx.moveTo(width * 0.5 + lineGap, nameY); ctx.lineTo(width * 0.5 + lineGap + lineW, nameY); ctx.stroke();
+
+      const bowY = nameY + nameFontSize * 1.15;
       if (bowY < height - 6) {
-        const lineW = Math.min(90, tw * 0.34);
-        const gradL = ctx.createLinearGradient(width * 0.5 - 18 - lineW, bowY, width * 0.5 - 18, bowY);
-        gradL.addColorStop(0, 'rgba(255,255,255,0)');
-        gradL.addColorStop(1, pal.ring);
-        ctx.strokeStyle = gradL;
-        ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(width * 0.5 - 18 - lineW, bowY); ctx.lineTo(width * 0.5 - 18, bowY); ctx.stroke();
-
-        const gradR = ctx.createLinearGradient(width * 0.5 + 18, bowY, width * 0.5 + 18 + lineW, bowY);
-        gradR.addColorStop(0, pal.ring);
-        gradR.addColorStop(1, 'rgba(255,255,255,0)');
-        ctx.strokeStyle = gradR;
-        ctx.lineWidth = 0.9;
-        ctx.beginPath(); ctx.moveTo(width * 0.5 + 18, bowY); ctx.lineTo(width * 0.5 + 18 + lineW, bowY); ctx.stroke();
-
         const miniBow = processedBows[currentTheme];
-        if (miniBow) ctx.drawImage(miniBow, width * 0.5 - 16, bowY - 12, 32, 30);
+        if (miniBow) ctx.drawImage(miniBow, width * 0.5 - 15, bowY - 12, 30, 28);
       }
       ctx.restore();
     }
