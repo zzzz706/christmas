@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Merry Christmas 陈莹 ✨ 送你的冰晶圣诞树</title>
+  <title>Merry Christmas 雅欣 ✨ 送你的冰晶圣诞树</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -123,10 +123,10 @@
     const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
 
     const WISH_MESSAGES = [
-      '✨ 祝陈莹圣诞快乐 · 愿你所愿皆成真',
-      '💙 愿冰晶雪花带给陈莹一整冬的浪漫与好运',
-      '❄️ 愿望已送达水晶之星 · 陈莹天天开心，岁岁安暖',
-      '🎀 专属陈莹的星钻圣诞树 · Merry Christmas',
+      '✨ 祝雅欣圣诞快乐 · 愿你所愿皆成真',
+      '💙 愿冰晶雪花带给雅欣一整冬的浪漫与好运',
+      '❄️ 愿望已送达水晶之星 · 雅欣天天开心，岁岁安暖',
+      '🎀 专属雅欣的星钻圣诞树 · Merry Christmas',
     ];
     let wishIdx = 0;
     let toastTimer = null;
@@ -751,14 +751,14 @@
       drawFourPointStar(width * 0.5 - tw * 0.5 - 20, textY, 9.2, starPulse, '#ffffff');
       drawFourPointStar(width * 0.5 + tw * 0.5 + 20, textY, 9.2, starPulse, '#ffffff');
 
-      // Glowing dedication: To 陈莹
+      // Glowing dedication: To 雅欣
       const nameFontSize = Math.max(13, Math.min(20, fontSize * 0.54));
       const nameY = textY + fontSize * 0.88;
       ctx.font = `400 ${nameFontSize}px "Songti SC", "STSong", "Noto Serif SC", "PingFang SC", Georgia, serif`;
       ctx.shadowColor = pal.textGlow;
       ctx.shadowBlur = 12;
       ctx.fillStyle = pal.text;
-      const nameText = 'To 陈莹';
+      const nameText = 'To 雅欣';
       ctx.fillText(nameText, width * 0.5, nameY);
 
       const nw = ctx.measureText(nameText).width;
