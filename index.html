@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Merry Christmas ✨ 送你的冰晶圣诞树</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #02040a;
+      color: #f0f9ff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #treeCanvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .toolbar {
+      position: fixed;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: calc(100vw - 20px);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(8, 14, 28, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    .btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e8f4ff;
+      font-size: 12px;
+      line-height: 1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: rgba(255, 255, 255, 0.18); }
+    .btn.active {
+      background: rgba(125, 211, 252, 0.28);
+      border-color: rgba(186, 230, 253, 0.72);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(125, 211, 252, 0.35);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.85), rgba(99, 102, 241, 0.85));
+      border-color: rgba(224, 242, 254, 0.55);
+      color: #ffffff;
+      font-weight: 500;
+    }
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: #ffffff;
+      background: rgba(14, 24, 46, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      opacity: 0;
+      transition: opacity 0.45s ease;
+      white-space: nowrap;
+    }
+    .hint {
+      position: fixed;
+      bottom: 10px;
+      right: 12px;
+      z-index: 10;
+      pointer-events: none;
+      font-size: 11px;
+      color: rgba(235, 244, 255, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button data-theme="blue" class="btn theme-btn active">❄️ 冰晶蓝钻</button>
+    <button data-theme="pink" class="btn theme-btn">🌸 原图粉钻</button>
+    <button data-theme="champagne" class="btn theme-btn">✨ 蓝金星纱</button>
+    <button id="snowBtn" class="btn">❄️ 飘雪: 开</button>
+    <button id="wishBtn" class="btn primary">🌠 点亮许愿</button>
+  </div>
+
+  <div id="wishToast" class="toast">✨ 星愿已点亮水晶树顶</div>
+  <div class="hint">拖动旋转 · 点击许愿</div>
+  <canvas id="treeCanvas"></canvas>
+
+  <script>
+    const BOW_DATA_URI = "data:image/jpeg;base64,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";
+
+    const canvas = document.getElementById('treeCanvas');
+    const ctx = canvas.getContext('2d');
+    const wishToast = document.getElementById('wishToast');
+    const snowBtn = document.getElementById('snowBtn');
+    const wishBtn = document.getElementById('wishBtn');
+    const themeBtns = Array.from(document.querySelectorAll('.theme-btn'));
+
+    const WISH_MESSAGES = [
+      '✨ 雪花轻纱蝴蝶结已点亮心愿 · Merry Christmas',
+      '💙 愿冰晶水滴吊坠为你守住一整冬的好运',
+      '❄️ 愿望已送达水晶之星 · 岁岁安暖，所愿皆成',
+      '🎀 梦幻星纱为你闪耀 · 圣诞快乐',
+    ];
+    let wishIdx = 0;
+    let toastTimer = null;
+
+    const PALETTES = {
+      blue: {
+        bg: ['#040a16', '#02040a', '#000104'],
+        aura: 'rgba(96, 178, 255, 0.17)',
+        foliageDark: ['#07162b', '#0c2240', '#123159'],
+        foliageMid: ['#194270', '#245b91', '#3b7cb8'],
+        snowShadow: '#b8dcfa',
+        snowMid: '#e6f4ff',
+        ribbonFill: [152, 215, 255],
+        ribbonEdge: 'rgba(240, 250, 255, 0.92)',
+        flakeStroke: '#e8f6ff',
+        flakeGlow: 'rgba(125, 211, 252, 0.72)',
+        baubles: ['#7dd3fc', '#bae6fd', '#38bdf8', '#e0f2fe', '#93c5fd'],
+        lights: ['#ffffff', '#fff7e0', '#e0f2fe', '#bae6fd', '#fef3c7'],
+        starMain: '#eff8ff',
+        starFacet: '#7dd3fc',
+        starGlow: 'rgba(125, 211, 252, 0.95)',
+        ring: 'rgba(186, 230, 253, 0.74)',
+        ringGlow: 'rgba(96, 185, 255, 0.65)',
+        text: '#e6f4ff',
+        textGlow: 'rgba(100, 195, 255, 0.85)',
+      },
+      pink: {
+        bg: ['#11050f', '#070207', '#020002'],
+        aura: 'rgba(244, 143, 200, 0.17)',
+        foliageDark: ['#20101e', '#2d172b', '#3d2039'],
+        foliageMid: ['#542e4e', '#73426a', '#995e8d'],
+        snowShadow: '#f5cde3',
+        snowMid: '#fff0f8',
+        ribbonFill: [248, 178, 220],
+        ribbonEdge: 'rgba(255, 240, 248, 0.92)',
+        flakeStroke: '#fff0f7',
+        flakeGlow: 'rgba(249, 168, 212, 0.74)',
+        baubles: ['#f472b6', '#fbcfe8', '#e879f9', '#fff1f2', '#f9a8d4'],
+        lights: ['#ffffff', '#fff4e6', '#fce7f3', '#fde68a', '#fbcfe8'],
+        starMain: '#fff5fa',
+        starFacet: '#f9a8d4',
+        starGlow: 'rgba(244, 114, 182, 0.95)',
+        ring: 'rgba(251, 207, 232, 0.74)',
+        ringGlow: 'rgba(244, 114, 182, 0.68)',
+        text: '#ffeaf5',
+        textGlow: 'rgba(244, 114, 182, 0.88)',
+      },
+      champagne: {
+        bg: ['#050a14', '#02040a', '#000103'],
+        aura: 'rgba(253, 224, 138, 0.14)',
+        foliageDark: ['#0a192b', '#102640', '#173659'],
+        foliageMid: ['#204a70', '#2e6594', '#4d88ba'],
+        snowShadow: '#d4e6f7',
+        snowMid: '#f7fbff',
+        ribbonFill: [253, 230, 165],
+        ribbonEdge: 'rgba(255, 250, 230, 0.92)',
+        flakeStroke: '#f0f8ff',
+        flakeGlow: 'rgba(186, 230, 253, 0.72)',
+        baubles: ['#fde68a', '#bae6fd', '#ffffff', '#7dd3fc', '#fef3c7'],
+        lights: ['#fffbeb', '#fde047', '#ffffff', '#e0f2fe', '#fcd34d'],
+        starMain: '#fffdf2',
+        starFacet: '#fde68a',
+        starGlow: 'rgba(251, 191, 36, 0.92)',
+        ring: 'rgba(254, 240, 185, 0.74)',
+        ringGlow: 'rgba(125, 211, 252, 0.6)',
+        text: '#fff6db',
+        textGlow: 'rgba(125, 211, 252, 0.85)',
+      },
+    };
+
+    let currentTheme = 'blue';
+    let snowEnabled = true;
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    let rotY = 0;
+    let rotX = 0.07;
+    let targetRotX = 0.07;
+    let velY = 0.0034;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
+    let dragDist = 0;
+    let time = 0;
+    let sparklePulse = -1;
+
+    const Y_TOP = -0.82;
+    const Y_BOTTOM = 0.66;
+    const MAX_RADIUS = 0.68;
+
+    function treeRadius(t) {
+      return 0.02 + MAX_RADIUS * Math.pow(1 - t, 0.95);
+    }
+
+    function makeRng(seedStart) {
+      let s = seedStart;
+      return () => {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    const processedBows = { blue: null, pink: null, champagne: null };
+    const bowImg = new Image();
+    bowImg.onload = () => {
+      processedBows.blue = processUploadedBow(bowImg, 'blue');
+      processedBows.pink = processUploadedBow(bowImg, 'pink');
+      processedBows.champagne = processUploadedBow(bowImg, 'champagne');
+    };
+    bowImg.src = BOW_DATA_URI;
+
+    function processUploadedBow(img, mode) {
+      const w = img.width;
+      const h = img.height;
+      const off = document.createElement('canvas');
+      off.width = w;
+      off.height = h;
+      const c = off.getContext('2d');
+      c.drawImage(img, 0, 0, w, h);
+      const imgData = c.getImageData(0, 0, w, h);
+      const d = imgData.data;
+
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        const maxC = Math.max(r, g, b);
+        const raw = Math.max(0, (maxC - 12) / 243);
+        const alpha = Math.min(1, Math.pow(raw, 0.72) * 1.18);
+        if (alpha < 0.015) { d[i + 3] = 0; continue; }
+
+        const unp = Math.min(1.82, 1 / Math.pow(alpha, 0.50));
+        const ur = Math.min(255, r * unp);
+        const ug = Math.min(255, g * unp);
+        const ub = Math.min(255, b * unp);
+        const lum = 0.299 * ur + 0.587 * ug + 0.114 * ub;
+        const wMix = Math.pow(Math.min(ur, ug, ub) / 255, 2.0);
+
+        let nr = ur, ng = ug, nb = ub;
+        if (mode === 'blue') {
+          const br = ug * 0.66 + lum * 0.24;
+          const bg = ub * 0.90 + lum * 0.18;
+          const bb = Math.min(255, ur * 1.08 + lum * 0.12);
+          nr = br * (1 - wMix) + 255 * wMix;
+          ng = bg * (1 - wMix) + 255 * wMix;
+          nb = bb * (1 - wMix) + 255 * wMix;
+        } else if (mode === 'champagne') {
+          const cr = Math.min(255, ur * 1.06 + lum * 0.08);
+          const cg = Math.min(255, ur * 0.88 + ub * 0.16);
+          const cb = Math.min(255, ug * 0.70 + lum * 0.24);
+          nr = cr * (1 - wMix) + 255 * wMix;
+          ng = cg * (1 - wMix) + 255 * wMix;
+          nb = cb * (1 - wMix) + 255 * wMix;
+        }
+
+        d[i]     = Math.min(255, Math.max(0, nr));
+        d[i + 1] = Math.min(255, Math.max(0, ng));
+        d[i + 2] = Math.min(255, Math.max(0, nb));
+        d[i + 3] = Math.round(alpha * 255);
+      }
+
+      c.putImageData(imgData, 0, 0);
+      return off;
+    }
+
+    let sprites = {};
+
+    function createPineClusterSprite(mode, seedVal, pal) {
+      const w = 144, h = 104;
+      const off = document.createElement('canvas');
+      off.width = w; off.height = h;
+      const c = off.getContext('2d');
+      const cx = w * 0.5, cy = h * 0.56;
+      const rng = makeRng(seedVal);
+
+      const coreGrad = c.createRadialGradient(cx, cy + 4, 4, cx, cy + 4, w * 0.42);
+      coreGrad.addColorStop(0, pal.foliageDark[0]);
+      coreGrad.addColorStop(0.65, pal.foliageDark[1]);
+      coreGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = mode === 'deep' ? 0.85 : 0.62;
+      c.fillStyle = coreGrad;
+      c.beginPath();
+      c.ellipse(cx, cy + 6, w * 0.40, h * 0.30, 0, 0, Math.PI * 2);
+      c.fill();
+
+      const needleCount = mode === 'deep' ? 75 : 95;
+      const paletteSet = mode === 'deep' ? pal.foliageDark : [...pal.foliageDark, ...pal.foliageMid];
+      c.lineCap = 'round';
+      for (let i = 0; i < needleCount; i++) {
+        const lobeX = cx + (rng() - 0.5) * w * 0.56;
+        const lobeY = cy + (rng() - 0.45) * h * 0.34;
+        const ang = (rng() - 0.5) * Math.PI * 1.4 + (lobeX < cx ? Math.PI : 0) * (rng() > 0.35 ? 1 : 0);
+        const nl = 10 + rng() * 17;
+        c.strokeStyle = paletteSet[Math.floor(rng() * paletteSet.length)];
+        c.globalAlpha = 0.65 + rng() * 0.35;
+        c.lineWidth = 1.2 + rng() * 1.1;
+        c.beginPath();
+        c.moveTo(lobeX, lobeY);
+        c.lineTo(lobeX + Math.cos(ang) * nl, lobeY + Math.sin(ang) * nl * 0.72 + 2);
+        c.stroke();
+      }
+
+      if (mode !== 'deep') {
+        const snowLevel = mode === 'heavySnow' ? 1.0 : 0.62;
+        const puffCount = mode === 'heavySnow' ? 16 : 10;
+        for (let i = 0; i < puffCount; i++) {
+          const px = cx + (rng() - 0.5) * w * 0.58;
+          const py = cy - 4 - rng() * 16;
+          const rx = (10 + rng() * 13) * snowLevel;
+          const ry = rx * (0.55 + rng() * 0.3);
+
+          const shGrad = c.createRadialGradient(px, py + 2, 1, px, py + 2, rx);
+          shGrad.addColorStop(0, pal.snowShadow);
+          shGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          c.globalAlpha = 0.45 * snowLevel;
+          c.fillStyle = shGrad;
+          c.beginPath();
+          c.ellipse(px, py + 3, rx * 1.05, ry * 1.05, (rng() - 0.5) * 0.35, 0, Math.PI * 2);
+          c.fill();
+
+          const topGrad = c.createRadialGradient(px - rx * 0.18, py - ry * 0.25, 1, px, py, rx);
+          topGrad.addColorStop(0, '#ffffff');
+          topGrad.addColorStop(0.55, pal.snowMid);
+          topGrad.addColorStop(1, 'rgba(255,255,255,0)');
+          c.globalAlpha = (0.72 + rng() * 0.26) * snowLevel;
+          c.fillStyle = topGrad;
+          c.beginPath();
+          c.ellipse(px, py, rx, ry, (rng() - 0.5) * 0.35, 0, Math.PI * 2);
+          c.fill();
+        }
+
+        for (let i = 0; i < (mode === 'heavySnow' ? 22 : 12); i++) {
+          const px = cx + (rng() - 0.5) * w * 0.72;
+          const py = cy - 16 + rng() * 32;
+          c.fillStyle = '#ffffff';
+          c.globalAlpha = 0.55 + rng() * 0.45;
+          c.beginPath();
+          c.arc(px, py, 0.8 + rng() * 1.5, 0, Math.PI * 2);
+          c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+      return off;
+    }
+
+    function createSnowflakeSprite(pal) {
+      const size = 112;
+      const off = document.createElement('canvas');
+      off.width = size; off.height = size;
+      const c = off.getContext('2d');
+      const cx = size * 0.5, cy = size * 0.5, R = size * 0.41;
+
+      c.save();
+      c.translate(cx, cy);
+      c.shadowColor = pal.flakeGlow;
+      c.shadowBlur = 10;
+      c.strokeStyle = pal.flakeStroke;
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+
+      c.lineWidth = 1.5;
+      c.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = (i * Math.PI) / 3;
+        const x = Math.cos(a) * R * 0.32, y = Math.sin(a) * R * 0.32;
+        if (i === 0) c.moveTo(x, y); else c.lineTo(x, y);
+      }
+      c.closePath();
+      c.stroke();
+
+      for (let i = 0; i < 6; i++) {
+        c.save();
+        c.rotate((i * Math.PI) / 3);
+        c.lineWidth = 1.85;
+        c.beginPath(); c.moveTo(0, 0); c.lineTo(R, 0); c.stroke();
+        const barbs = [{ d: 0.44, l: 0.25 }, { d: 0.66, l: 0.22 }, { d: 0.84, l: 0.14 }];
+        c.lineWidth = 1.35;
+        for (const b of barbs) {
+          const bx = R * b.d, bl = R * b.l;
+          c.beginPath();
+          c.moveTo(bx + bl * 0.55, -bl * 0.82);
+          c.lineTo(bx, 0);
+          c.lineTo(bx + bl * 0.55, bl * 0.82);
+          c.stroke();
+        }
+        c.fillStyle = '#ffffff';
+        c.beginPath(); c.arc(R, 0, 2.0, 0, Math.PI * 2); c.fill();
+        c.restore();
+      }
+      c.fillStyle = '#ffffff';
+      c.beginPath(); c.arc(0, 0, 3.2, 0, Math.PI * 2); c.fill();
+      c.restore();
+      return off;
+    }
+
+    function createBaubleSprite(color, style) {
+      const size = 64;
+      const off = document.createElement('canvas');
+      off.width = size; off.height = size;
+      const c = off.getContext('2d');
+      const cx = size * 0.5, cy = size * 0.5, r = 20;
+
+      const halo = c.createRadialGradient(cx, cy, r * 0.5, cx, cy, size * 0.48);
+      halo.addColorStop(0, color);
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      c.globalAlpha = 0.38;
+      c.fillStyle = halo;
+      c.beginPath(); c.arc(cx, cy, size * 0.48, 0, Math.PI * 2); c.fill();
+      c.globalAlpha = 1;
+
+      if (style === 'glass') {
+        const g = c.createRadialGradient(cx - 5, cy - 5, 2, cx, cy, r);
+        g.addColorStop(0, 'rgba(255,255,255,0.24)');
+        g.addColorStop(0.68, 'rgba(255,255,255,0.08)');
+        g.addColorStop(0.88, color);
+        g.addColorStop(1, 'rgba(255,255,255,0.88)');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+        c.strokeStyle = 'rgba(255,255,255,0.74)';
+        c.lineWidth = 1.2;
+        c.stroke();
+        c.fillStyle = 'rgba(255,255,255,0.92)';
+        c.beginPath(); c.ellipse(cx - 7, cy - 7, 5.5, 2.8, -0.7, 0, Math.PI * 2); c.fill();
+        c.fillStyle = color;
+        c.globalAlpha = 0.65;
+        c.beginPath(); c.ellipse(cx + 6, cy + 8, 5, 2.2, -0.5, 0, Math.PI * 2); c.fill();
+      } else {
+        const g = c.createRadialGradient(cx - 6, cy - 6, 2, cx, cy, r);
+        g.addColorStop(0, '#ffffff');
+        g.addColorStop(0.45, color);
+        g.addColorStop(1, 'rgba(15, 23, 42, 0.72)');
+        c.fillStyle = g;
+        c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.95)';
+        c.beginPath(); c.ellipse(cx - 6, cy - 7, 4.5, 2.5, -0.6, 0, Math.PI * 2); c.fill();
+      }
+      c.globalAlpha = 0.9;
+      c.fillStyle = '#e2e8f0';
+      c.fillRect(cx - 3, cy - r - 2.5, 6, 3.5);
+      c.globalAlpha = 1;
+      return off;
+    }
+
+    function buildSprites() {
+      const pal = PALETTES[currentTheme];
+      sprites = {
+        deep: [createPineClusterSprite('deep', 17, pal), createPineClusterSprite('deep', 41, pal)],
+        midSnow: [createPineClusterSprite('midSnow', 67, pal), createPineClusterSprite('midSnow', 97, pal)],
+        heavySnow: [
+          createPineClusterSprite('heavySnow', 131, pal),
+          createPineClusterSprite('heavySnow', 179, pal),
+          createPineClusterSprite('heavySnow', 223, pal),
+        ],
+        flake: createSnowflakeSprite(pal),
+        baubles: pal.baubles.map((col, idx) => createBaubleSprite(col, idx % 2 === 0 ? 'glass' : 'pearl')),
+      };
+    }
+
+    const clusters = [], ribbonSegments = [], bows = [], snowflakes3D = [], baubles = [], fairyLights = [], glints = [];
+    const bgStars = [], bgBokeh = [], fallingSnow = [], burstParticles = [];
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function buildScene() {
+      buildSprites();
+      clusters.length = ribbonSegments.length = bows.length = snowflakes3D.length = baubles.length = fairyLights.length = glints.length = 0;
+
+      const pal = PALETTES[currentTheme];
+      const rng = makeRng(20261225);
+      const rRange = (a, b) => a + rng() * (b - a);
+      const rPick = (arr) => arr[Math.floor(rng() * arr.length)];
+
+      for (let i = 0; i < 115; i++) {
+        const t = Math.pow(i / 115, 0.78) * 0.94;
+        const ang = i * 2.39996 + rRange(-0.2, 0.2);
+        const r = treeRadius(t) * rRange(0.15, 0.68);
+        const y = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t + rRange(-0.02, 0.02);
+        clusters.push({
+          t, group: 'deep', variantIdx: i % 2,
+          pos: { x: Math.cos(ang) * r, y, z: Math.sin(ang) * r },
+          size: (0.09 + 0.25 * Math.pow(1 - t, 0.78)) * rRange(0.88, 1.16),
+          tilt: rRange(-0.18, 0.18),
+        });
+      }
+
+      const tierCount = 13;
+      for (let tier = 0; tier < tierCount; tier++) {
+        const tierT = 0.015 + (tier / (tierCount - 1)) * 0.935;
+        const count = Math.max(6, Math.round(28 * (1 - tierT * 0.66)));
+        const startAng = tier * 1.12;
+        for (let k = 0; k < count; k++) {
+          const frac = k / count;
+          const t = Math.min(0.975, tierT + frac * (0.72 / tierCount) + rRange(-0.014, 0.014));
+          const ang = startAng + frac * Math.PI * 2 + rRange(-0.18, 0.18);
+          const isOuterLobe = rng() < 0.56;
+          const r = treeRadius(t) * (isOuterLobe ? rRange(0.84, 1.06) : rRange(0.58, 0.84));
+          const y = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t + rRange(-0.018, 0.022);
+          const isHeavy = isOuterLobe && (rng() < 0.72 || tier === 0);
+          clusters.push({
+            t, group: isHeavy ? 'heavySnow' : 'midSnow',
+            variantIdx: Math.floor(rng() * (isHeavy ? 3 : 2)),
+            pos: { x: Math.cos(ang) * r, y, z: Math.sin(ang) * r },
+            size: (0.075 + 0.23 * Math.pow(1 - t, 0.82)) * rRange(0.85, 1.15),
+            tilt: rRange(-0.16, 0.16),
+          });
+        }
+      }
+
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        clusters.push({
+          t: 0.97, group: 'heavySnow', variantIdx: i % 3,
+          pos: { x: Math.cos(a) * 0.032, y: Y_TOP + 0.04, z: Math.sin(a) * 0.032 },
+          size: 0.095, tilt: rRange(-0.15, 0.15),
+        });
+      }
+
+      const ribTurns = 3.5, ribSteps = 148;
+      for (let i = 0; i < ribSteps; i++) {
+        const t0 = 0.06 + (i / ribSteps) * 0.76, t1 = 0.06 + ((i + 1) / ribSteps) * 0.76;
+        const w0 = Math.sin(t0 * Math.PI * 11) * 0.022, w1 = Math.sin(t1 * Math.PI * 11) * 0.022;
+        const a0 = t0 * Math.PI * 2 * ribTurns + 0.55, a1 = t1 * Math.PI * 2 * ribTurns + 0.55;
+        const r0 = treeRadius(t0) * 1.045, r1 = treeRadius(t1) * 1.045;
+        const y0 = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t0 + w0, y1 = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t1 + w1;
+        const h0 = 0.032 * (1 - t0 * 0.44), h1 = 0.032 * (1 - t1 * 0.44);
+        const q = [
+          { x: Math.cos(a0) * r0, y: y0 - h0, z: Math.sin(a0) * r0 },
+          { x: Math.cos(a1) * r1, y: y1 - h1, z: Math.sin(a1) * r1 },
+          { x: Math.cos(a1) * (r1 * 1.02), y: y1 + h1, z: Math.sin(a1) * (r1 * 1.02) },
+          { x: Math.cos(a0) * (r0 * 1.02), y: y0 + h0, z: Math.sin(a0) * (r0 * 1.02) },
+        ];
+        ribbonSegments.push({
+          t: t0, quad: q, hasSparkle: i % 3 === 0,
+          center: { x: (q[0].x + q[2].x) * 0.5, y: (q[0].y + q[2].y) * 0.5, z: (q[0].z + q[2].z) * 0.5 },
+        });
+      }
+
+      const bowSpecs = [
+        { t: 0.74, angle: -1.76, size: 0.34, tilt: -0.07 },
+        { t: 0.55, angle: -1.00, size: 0.40, tilt:  0.09 },
+        { t: 0.38, angle: -2.18, size: 0.39, tilt: -0.10 },
+        { t: 0.23, angle: -1.02, size: 0.43, tilt:  0.08 },
+        { t: 0.13, angle: -2.08, size: 0.37, tilt: -0.08 },
+        { t: 0.65, angle:  1.15, size: 0.36, tilt:  0.07 },
+        { t: 0.43, angle:  2.12, size: 0.40, tilt: -0.09 },
+        { t: 0.19, angle:  1.45, size: 0.41, tilt:  0.08 },
+      ];
+      for (const bs of bowSpecs) {
+        const r = treeRadius(bs.t) * 1.07;
+        const y = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * bs.t;
+        bows.push({ t: bs.t, pos: { x: Math.cos(bs.angle) * r, y, z: Math.sin(bs.angle) * r }, size: bs.size, tilt: bs.tilt, phase: rRange(0, Math.PI * 2) });
+      }
+
+      for (let i = 0; i < 20; i++) {
+        const t = 0.04 + (i / 20) * 0.82, angle = i * 2.39996 + 0.4;
+        const r = treeRadius(t) * rRange(0.95, 1.15);
+        const yAnc = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t, sLen = rRange(0.038, 0.085);
+        snowflakes3D.push({
+          t, anchor: { x: Math.cos(angle) * r, y: yAnc, z: Math.sin(angle) * r },
+          pos: { x: Math.cos(angle) * r, y: yAnc + sLen, z: Math.sin(angle) * r },
+          size: rRange(0.082, 0.13) * (1 - t * 0.28), phase: rRange(0, Math.PI * 2),
+        });
+      }
+
+      for (let i = 0; i < 36; i++) {
+        const t = 0.02 + (i / 36) * 0.89, angle = i * 2.39996 + 1.5;
+        const r = treeRadius(t) * rRange(0.76, 1.10);
+        const yAnc = Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t, drop = rRange(0.024, 0.056);
+        baubles.push({
+          t, anchor: { x: Math.cos(angle) * r, y: yAnc, z: Math.sin(angle) * r },
+          pos: { x: Math.cos(angle) * r, y: yAnc + drop, z: Math.sin(angle) * r },
+          size: rRange(0.058, 0.118) * (1 - t * 0.34), spriteIdx: i % sprites.baubles.length,
+        });
+      }
+
+      for (let i = 0; i < 340; i++) {
+        const t = Math.pow(rng(), 0.78) * 0.96, angle = rng() * Math.PI * 2;
+        const r = treeRadius(t) * rRange(0.38, 1.07);
+        fairyLights.push({
+          t, x: Math.cos(angle) * r, y: Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t + rRange(-0.02, 0.02), z: Math.sin(angle) * r,
+          size: rRange(1.2, 2.8), color: rPick(pal.lights), phase: rRange(0, Math.PI * 2), speed: rRange(2.0, 5.2),
+        });
+      }
+
+      for (let i = 0; i < 36; i++) {
+        const t = 0.04 + rng() * 0.90, angle = rng() * Math.PI * 2;
+        const r = treeRadius(t) * rRange(0.62, 1.10);
+        glints.push({
+          t, x: Math.cos(angle) * r, y: Y_BOTTOM + (Y_TOP - Y_BOTTOM) * t, z: Math.sin(angle) * r,
+          size: rRange(6, 13.5), phase: rRange(0, Math.PI * 2), speed: rRange(1.8, 3.6),
+        });
+      }
+    }
+
+    function initAmbient() {
+      for (let i = 0; i < 120; i++) {
+        bgStars.push({ x: Math.random(), y: Math.random() * 0.95, size: rand(0.6, 1.9), isCross: Math.random() < 0.15, phase: rand(0, Math.PI * 2), speed: rand(1.1, 3.2) });
+      }
+      for (let i = 0; i < 16; i++) {
+        bgBokeh.push({ x: Math.random() < 0.5 ? rand(0.02, 0.25) : rand(0.75, 0.98), y: rand(0.1, 0.92), r: rand(8, 22), alpha: rand(0.05, 0.13), phase: rand(0, Math.PI * 2) });
+      }
+      for (let i = 0; i < 80; i++) {
+        fallingSnow.push({ x: Math.random(), y: Math.random(), r: rand(0.8, 2.3), vy: rand(0.0005, 0.0016), vx: rand(-0.00025, 0.00035), wobble: rand(0, Math.PI * 2), alpha: rand(0.28, 0.82) });
+      }
+    }
+
+    function project(pt) {
+      const cy = Math.cos(rotY), sy = Math.sin(rotY);
+      const x1 = pt.x * cy - pt.z * sy, z1 = pt.x * sy + pt.z * cy, y1 = pt.y;
+      const cx = Math.cos(rotX), sx = Math.sin(rotX);
+      const y2 = y1 * cx - z1 * sx, z2 = y1 * sx + z1 * cx;
+
+      const fov = 3.2, dist = fov + z2;
+      const scale = Math.min(width * 0.50, height * 0.40);
+      const factor = fov / dist;
+      return { sx: width * 0.5 + x1 * scale * factor, sy: height * 0.51 + y2 * scale * factor, depth: z2, factor, scale };
+    }
+
+    function drawFourPointStar(cx, cy, r, alpha, color = '#ffffff') {
+      if (alpha <= 0.02) return;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalAlpha = alpha;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      const inner = r * 0.14;
+      for (let i = 0; i < 8; i++) {
+        const rad = i % 2 === 0 ? r : inner, a = (i * Math.PI) / 4;
+        if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+        else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawCrystalStarTopper(cx, cy, R, pal) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      const pulse = 1 + 0.09 * Math.sin(time * 2.8);
+
+      const halo = ctx.createRadialGradient(0, 0, 1, 0, 0, R * 3.4 * pulse);
+      halo.addColorStop(0, '#ffffff');
+      halo.addColorStop(0.22, pal.starGlow);
+      halo.addColorStop(0.55, 'rgba(255,255,255,0.08)');
+      halo.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(0, 0, R * 3.4 * pulse, 0, Math.PI * 2); ctx.fill();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      for (let i = 0; i < 4; i++) {
+        ctx.save();
+        ctx.rotate((i * Math.PI) / 4);
+        const len = i % 2 === 0 ? R * 2.4 * pulse : R * 1.45 * pulse;
+        ctx.beginPath(); ctx.ellipse(0, 0, len, R * 0.08, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      const outerR = R * 1.12 * pulse, innerR = outerR * 0.42, pts = [];
+      for (let i = 0; i < 10; i++) {
+        const rad = i % 2 === 0 ? outerR : innerR, a = (i * Math.PI) / 5 - Math.PI / 2;
+        pts.push({ x: Math.cos(a) * rad, y: Math.sin(a) * rad });
+      }
+      for (let i = 0; i < 10; i++) {
+        const p1 = pts[i], p2 = pts[(i + 1) % 10];
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.closePath();
+        ctx.fillStyle = i % 2 === 0 ? pal.starMain : pal.starFacet;
+        ctx.globalAlpha = i % 2 === 0 ? 0.92 : 0.74;
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath(); ctx.arc(0, 0, R * 0.25, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    function drawBaseRingsAndTitle(pal) {
+      const baseCenter = project({ x: 0, y: Y_BOTTOM + 0.08, z: 0 });
+      const rx = Math.min(width * 0.42, height * 0.34);
+      const ry = Math.max(12, rx * 0.145);
+
+      const glow = ctx.createRadialGradient(baseCenter.sx, baseCenter.sy, 4, baseCenter.sx, baseCenter.sy, rx * 1.05);
+      glow.addColorStop(0, pal.aura);
+      glow.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.ellipse(baseCenter.sx, baseCenter.sy, rx * 1.05, ry * 1.6, 0, 0, Math.PI * 2); ctx.fill();
+
+      const ringSpecs = [
+        { s: 1.0,  yOff: 0,  a: 0.72, lw: 1.15, speed: 0.55 },
+        { s: 0.88, yOff: -3, a: 0.52, lw: 0.9,  speed: -0.42 },
+        { s: 0.76, yOff: -5, a: 0.34, lw: 0.75, speed: 0.35 },
+      ];
+      ctx.save();
+      ctx.shadowColor = pal.ringGlow;
+      ctx.shadowBlur = 8;
+      for (const rs of ringSpecs) {
+        ctx.strokeStyle = pal.ring;
+        ctx.globalAlpha = rs.a;
+        ctx.lineWidth = rs.lw;
+        ctx.beginPath(); ctx.ellipse(baseCenter.sx, baseCenter.sy + rs.yOff, rx * rs.s, ry * rs.s, 0, 0, Math.PI * 2); ctx.stroke();
+        const orbA = time * rs.speed + rs.s * 4;
+        drawFourPointStar(baseCenter.sx + Math.cos(orbA) * rx * rs.s, baseCenter.sy + rs.yOff + Math.sin(orbA) * ry * rs.s, 7.5, 0.9, '#ffffff');
+      }
+      ctx.restore();
+
+      const textY = Math.min(height - 42, baseCenter.sy + ry + Math.max(26, height * 0.052));
+      const fontSize = Math.max(22, Math.min(38, width * 0.068));
+
+      ctx.save();
+      ctx.font = `italic 400 ${fontSize}px Georgia, "Times New Roman", "Palatino Linotype", serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = pal.textGlow;
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = pal.text;
+      ctx.fillText('Merry Christmas', width * 0.5, textY);
+
+      const tw = ctx.measureText('Merry Christmas').width;
+      const starPulse = 0.65 + 0.35 * Math.sin(time * 2.6);
+      drawFourPointStar(width * 0.5 - tw * 0.5 - 22, textY, 9.5, starPulse, '#ffffff');
+      drawFourPointStar(width * 0.5 + tw * 0.5 + 22, textY, 9.5, starPulse, '#ffffff');
+
+      const bowY = textY + fontSize * 0.72;
+      if (bowY < height - 6) {
+        const lineW = Math.min(90, tw * 0.34);
+        const gradL = ctx.createLinearGradient(width * 0.5 - 18 - lineW, bowY, width * 0.5 - 18, bowY);
+        gradL.addColorStop(0, 'rgba(255,255,255,0)');
+        gradL.addColorStop(1, pal.ring);
+        ctx.strokeStyle = gradL;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(width * 0.5 - 18 - lineW, bowY); ctx.lineTo(width * 0.5 - 18, bowY); ctx.stroke();
+
+        const gradR = ctx.createLinearGradient(width * 0.5 + 18, bowY, width * 0.5 + 18 + lineW, bowY);
+        gradR.addColorStop(0, pal.ring);
+        gradR.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.strokeStyle = gradR;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath(); ctx.moveTo(width * 0.5 + 18, bowY); ctx.lineTo(width * 0.5 + 18 + lineW, bowY); ctx.stroke();
+
+        const miniBow = processedBows[currentTheme];
+        if (miniBow) ctx.drawImage(miniBow, width * 0.5 - 16, bowY - 12, 32, 30);
+      }
+      ctx.restore();
+    }
+
+    function spawnBurst(cx, cy, count = 58) {
+      const pal = PALETTES[currentTheme];
+      const colors = [...pal.lights, ...pal.baubles, '#ffffff'];
+      for (let i = 0; i < count; i++) {
+        const a = rand(0, Math.PI * 2), sp = rand(1.0, 4.8);
+        burstParticles.push({ x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - rand(0.3, 1.4), life: 1, decay: rand(0.013, 0.025), size: rand(1.5, 3.8), color: pick(colors) });
+      }
+    }
+
+    function triggerWish() {
+      sparklePulse = 0;
+      velY = 0.028;
+      const starPos = project({ x: 0, y: Y_TOP - 0.06, z: 0 });
+      spawnBurst(starPos.sx, starPos.sy, 64);
+      wishToast.textContent = WISH_MESSAGES[wishIdx % WISH_MESSAGES.length];
+      wishIdx++;
+      wishToast.style.opacity = '1';
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { wishToast.style.opacity = '0'; }, 3200);
+    }
+
+    function resize() {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function draw() {
+      const pal = PALETTES[currentTheme];
+      const bgGrad = ctx.createRadialGradient(width * 0.5, height * 0.44, 10, width * 0.5, height * 0.50, Math.max(width, height) * 0.78);
+      bgGrad.addColorStop(0, pal.bg[0]);
+      bgGrad.addColorStop(0.55, pal.bg[1]);
+      bgGrad.addColorStop(1, pal.bg[2]);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      for (const bk of bgBokeh) {
+        const a = bk.alpha * (0.7 + 0.3 * Math.sin(time * 0.8 + bk.phase));
+        const g = ctx.createRadialGradient(bk.x * width, bk.y * height, 1, bk.x * width, bk.y * height, bk.r);
+        g.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`);
+        g.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(bk.x * width, bk.y * height, bk.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      for (const s of bgStars) {
+        const alpha = 0.22 + 0.72 * (0.5 + 0.5 * Math.sin(time * s.speed + s.phase));
+        if (s.isCross) drawFourPointStar(s.x * width, s.y * height, s.size * 5.2, alpha * 0.85, '#ffffff');
+        else {
+          ctx.fillStyle = `rgba(255, 255, 255, ${alpha.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(s.x * width, s.y * height, s.size, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      const midP = project({ x: 0, y: -0.05, z: 0 });
+      const auraR = Math.min(width, height) * 0.44;
+      const aura = ctx.createRadialGradient(midP.sx, midP.sy, 8, midP.sx, midP.sy, auraR);
+      aura.addColorStop(0, pal.aura);
+      aura.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath(); ctx.arc(midP.sx, midP.sy, auraR, 0, Math.PI * 2); ctx.fill();
+
+      drawBaseRingsAndTitle(pal);
+
+      const drawList = [];
+      for (const cl of clusters) { const c = project(cl.pos); drawList.push({ kind: 'cluster', depth: c.depth, item: cl, c }); }
+      for (const seg of ribbonSegments) { const c = project(seg.center); drawList.push({ kind: 'ribbon', depth: c.depth - 0.04, item: seg, c }); }
+      for (const fl of fairyLights) { const c = project(fl); drawList.push({ kind: 'light', depth: c.depth - 0.048, item: fl, c }); }
+      for (const bb of baubles) { const c = project(bb.pos); drawList.push({ kind: 'bauble', depth: c.depth - 0.056, item: bb, c }); }
+      for (const sf of snowflakes3D) { const c = project(sf.pos); drawList.push({ kind: 'flake', depth: c.depth - 0.062, item: sf, c }); }
+      for (const bw of bows) { const c = project(bw.pos); drawList.push({ kind: 'bow', depth: c.depth - 0.075, item: bw, c }); }
+      for (const gl of glints) { const c = project(gl); drawList.push({ kind: 'glint', depth: c.depth - 0.082, item: gl, c }); }
+
+      drawList.sort((a, b) => b.depth - a.depth);
+      const scaleBoost = Math.min(1.25, Math.max(0.75, Math.min(width, height) / 560));
+
+      for (const entry of drawList) {
+        const depthFade = Math.max(0.28, Math.min(1, 0.78 - entry.depth * 0.45));
+        let waveBoost = 0;
+        if (sparklePulse >= 0 && sparklePulse <= 1.2 && entry.item.t !== undefined) {
+          const d = Math.abs(entry.item.t - sparklePulse);
+          if (d < 0.16) waveBoost = 1 - d / 0.16;
+        }
+
+        if (entry.kind === 'cluster') {
+          const cl = entry.item, pPos = entry.c;
+          const szW = cl.size * pPos.scale * pPos.factor * 1.28, szH = szW * (104 / 144);
+          ctx.save();
+          ctx.translate(pPos.sx, pPos.sy);
+          ctx.rotate(cl.tilt);
+          ctx.globalAlpha = cl.group === 'deep' ? Math.min(1, 0.65 + depthFade * 0.35) : Math.min(1, 0.42 + depthFade * 0.62);
+          ctx.drawImage(sprites[cl.group][cl.variantIdx], -szW * 0.5, -szH * 0.5, szW, szH);
+          ctx.restore();
+        } else if (entry.kind === 'ribbon') {
+          const seg = entry.item, q = seg.quad.map(project);
+          const [rr, rg, rb] = pal.ribbonFill;
+          ctx.fillStyle = `rgba(${rr}, ${rg}, ${rb}, ${Math.min(0.65, depthFade * 0.26 + waveBoost * 0.34).toFixed(3)})`;
+          ctx.beginPath(); ctx.moveTo(q[0].sx, q[0].sy); ctx.lineTo(q[1].sx, q[1].sy); ctx.lineTo(q[2].sx, q[2].sy); ctx.lineTo(q[3].sx, q[3].sy); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = pal.ribbonEdge;
+          ctx.globalAlpha = Math.min(0.95, depthFade * 0.76 + waveBoost * 0.25);
+          ctx.lineWidth = Math.max(0.7, 1.1 * entry.c.factor);
+          ctx.beginPath(); ctx.moveTo(q[0].sx, q[0].sy); ctx.lineTo(q[1].sx, q[1].sy); ctx.moveTo(q[3].sx, q[3].sy); ctx.lineTo(q[2].sx, q[2].sy); ctx.stroke();
+          if (seg.hasSparkle) {
+            ctx.fillStyle = '#ffffff';
+            ctx.globalAlpha = depthFade * (0.45 + 0.55 * Math.sin(time * 3.5 + seg.t * 25));
+            ctx.beginPath(); ctx.arc(entry.c.sx, entry.c.sy, 1.2 * entry.c.factor, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        } else if (entry.kind === 'light') {
+          const fl = entry.item, pr = entry.c;
+          const tw = 0.5 + 0.5 * Math.sin(time * fl.speed + fl.phase);
+          const r = fl.size * pr.factor * scaleBoost * (1 + waveBoost * 0.6);
+          ctx.globalAlpha = Math.min(0.88, depthFade * tw * 0.44 + waveBoost * 0.35);
+          ctx.fillStyle = fl.color;
+          ctx.beginPath(); ctx.arc(pr.sx, pr.sy, r * 3.1, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = Math.min(1, depthFade * (0.72 + 0.28 * tw) + waveBoost * 0.35);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(pr.sx, pr.sy, r * 0.75, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1;
+        } else if (entry.kind === 'bauble') {
+          const bb = entry.item, pAnc = project(bb.anchor), pPos = entry.c, sz = bb.size * pPos.scale * pPos.factor;
+          ctx.strokeStyle = 'rgba(255,255,255,0.42)';
+          ctx.globalAlpha = depthFade * 0.65;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.moveTo(pAnc.sx, pAnc.sy); ctx.lineTo(pPos.sx, pPos.sy - sz * 0.28); ctx.stroke();
+          ctx.globalAlpha = Math.min(1, depthFade + 0.16);
+          ctx.drawImage(sprites.baubles[bb.spriteIdx], pPos.sx - sz * 0.5, pPos.sy - sz * 0.5, sz, sz);
+          ctx.globalAlpha = 1;
+        } else if (entry.kind === 'flake') {
+          const sf = entry.item, pAnc = project(sf.anchor), pPos = entry.c, sz = sf.size * pPos.scale * pPos.factor * (1 + waveBoost * 0.18);
+          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
+          ctx.globalAlpha = depthFade * 0.68;
+          ctx.lineWidth = 0.6;
+          ctx.beginPath(); ctx.moveTo(pAnc.sx, pAnc.sy); ctx.lineTo(pPos.sx, pPos.sy - sz * 0.38); ctx.stroke();
+          ctx.save();
+          ctx.translate(pPos.sx, pPos.sy);
+          ctx.rotate(Math.sin(time * 0.7 + sf.phase) * 0.16);
+          ctx.globalAlpha = Math.min(1, depthFade * 0.96 + waveBoost * 0.2);
+          ctx.drawImage(sprites.flake, -sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
+        } else if (entry.kind === 'bow') {
+          const bw = entry.item, pPos = entry.c, bowSpr = processedBows[currentTheme];
+          if (!bowSpr) continue;
+          const frontVis = Math.max(0.14, Math.min(1, 0.90 - pPos.depth * 0.74));
+          const szW = bw.size * pPos.scale * pPos.factor * (1 + waveBoost * 0.14);
+          const szH = szW * (bowSpr.height / bowSpr.width);
+          ctx.save();
+          ctx.translate(pPos.sx, pPos.sy);
+          ctx.rotate(bw.tilt + Math.sin(time * 0.85 + bw.phase) * 0.028);
+          ctx.globalAlpha = frontVis;
+          ctx.drawImage(bowSpr, -szW * 0.50, -szH * 0.26, szW, szH);
+          if (frontVis > 0.55) {
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = Math.min(0.65, frontVis * 0.42 + waveBoost * 0.35);
+            ctx.drawImage(bowSpr, -szW * 0.50, -szH * 0.26, szW, szH);
+            ctx.globalCompositeOperation = 'source-over';
+            const g1 = frontVis * (0.35 + 0.65 * Math.pow(0.5 + 0.5 * Math.sin(time * 2.9 + bw.phase), 2));
+            const g2 = frontVis * (0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(time * 3.4 + bw.phase + 2.1), 2.5));
+            drawFourPointStar(0, szH * 0.15, szW * 0.12, Math.min(1, g1 + waveBoost * 0.45), '#ffffff');
+            drawFourPointStar(szW * 0.27, -szH * 0.08, szW * 0.10, Math.min(1, g2 + waveBoost * 0.4), '#ffffff');
+          }
+          ctx.restore();
+        } else if (entry.kind === 'glint') {
+          const gl = entry.item, pr = entry.c;
+          const tw = Math.pow(0.5 + 0.5 * Math.sin(time * gl.speed + gl.phase), 2.2);
+          drawFourPointStar(pr.sx, pr.sy, gl.size * pr.factor * scaleBoost * (0.7 + 0.5 * tw), Math.min(1, depthFade * tw * 0.95 + waveBoost * 0.65), '#ffffff');
+        }
+      }
+
+      const starPos = project({ x: 0, y: Y_TOP - 0.06, z: 0 });
+      drawCrystalStarTopper(starPos.sx, starPos.sy, 22 * starPos.factor * scaleBoost, pal);
+
+      if (snowEnabled) {
+        for (const f of fallingSnow) {
+          f.y += f.vy; f.x += f.vx + Math.sin(time * 0.9 + f.wobble) * 0.0003;
+          if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
+          if (f.x < -0.02) f.x = 1.02; if (f.x > 1.02) f.x = -0.02;
+          ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha.toFixed(2)})`;
+          ctx.beginPath(); ctx.arc(f.x * width, f.y * height, f.r, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+
+      for (let i = burstParticles.length - 1; i >= 0; i--) {
+        const b = burstParticles[i];
+        b.x += b.vx; b.y += b.vy; b.vy += 0.04; b.vx *= 0.985; b.life -= b.decay;
+        if (b.life <= 0) { burstParticles.splice(i, 1); continue; }
+        ctx.globalAlpha = b.life;
+        ctx.fillStyle = b.color;
+        ctx.beginPath(); ctx.arc(b.x, b.y, b.size * b.life, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function animate() {
+      time += 0.022;
+      if (!dragging) {
+        rotY += velY;
+        velY += (0.0034 - velY) * 0.03;
+        rotX += (targetRotX - rotX) * 0.05;
+      }
+      if (sparklePulse >= 0) {
+        sparklePulse += 0.016;
+        if (sparklePulse > 1.3) sparklePulse = -1;
+      }
+      draw();
+      requestAnimationFrame(animate);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => { dragging = true; lastX = e.clientX; lastY = e.clientY; dragDist = 0; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      dragDist += Math.hypot(dx, dy);
+      rotY += dx * 0.009; velY = dx * 0.0065;
+      rotX = Math.max(-0.14, Math.min(0.40, rotX + dy * 0.004)); targetRotX = rotX;
+    });
+    canvas.addEventListener('pointerup', () => { if (!dragging) return; dragging = false; if (dragDist < 8) triggerWish(); });
+    canvas.addEventListener('pointercancel', () => { dragging = false; });
+
+    themeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTheme = btn.dataset.theme;
+        themeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+        buildScene();
+        const starPos = project({ x: 0, y: Y_TOP - 0.06, z: 0 });
+        spawnBurst(starPos.sx, starPos.sy, 38);
+      });
+    });
+
+    snowBtn.addEventListener('click', () => {
+      snowEnabled = !snowEnabled;
+      snowBtn.textContent = snowEnabled ? '❄️ 飘雪: 开' : '❄️ 飘雪: 关';
+    });
+
+    wishBtn.addEventListener('click', triggerWish);
+    window.addEventListener('resize', resize);
+
+    initAmbient();
+    buildScene();
+    resize();
+    animate();
+  </script>
+</body>
+</html>
